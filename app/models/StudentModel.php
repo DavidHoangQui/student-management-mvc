@@ -18,19 +18,32 @@ class StudentModel {
         $this->phone = $phone;
         $this->class_code = $class_code;
     }
-    public function all($class_code_filter = null) {
+    // Lấy danh sách SV, lọc theo lớp và tìm kiếm theo MSSV / họ tên / email / SĐT
+    public function all($class_code_filter = null, $keyword = null) {
         $pdo = $this->db->getConnection();
-        $sql = "SELECT s.*, c.class_name, m.major_name 
+        $sql = "SELECT s.*, c.class_name, m.major_name
                 FROM students s
                 JOIN classes c ON s.class_code = c.class_code
-                JOIN majors m ON c.major_code = m.major_code";       
+                JOIN majors m ON c.major_code = m.major_code";
+        $where = [];
         if ($class_code_filter) {
-            $sql .= " WHERE s.class_code = :class_code";
+            $where[] = "s.class_code = :class_code";
+        }
+        if ($keyword) {
+            $where[] = "(s.student_id LIKE :kw1 OR s.fullname LIKE :kw2 OR s.email LIKE :kw3 OR s.phone LIKE :kw4)";
+        }
+        if ($where) {
+            $sql .= " WHERE " . implode(" AND ", $where);
         }
         $sql .= " ORDER BY s.student_id DESC";
         $stmt = $pdo->prepare($sql);
         if ($class_code_filter) {
             $stmt->bindValue(':class_code', $class_code_filter, PDO::PARAM_STR);
+        }
+        if ($keyword) {
+            foreach ([':kw1', ':kw2', ':kw3', ':kw4'] as $p) {
+                $stmt->bindValue($p, "%$keyword%", PDO::PARAM_STR);
+            }
         }
         $stmt->execute();
         $rows = $stmt->fetchAll();

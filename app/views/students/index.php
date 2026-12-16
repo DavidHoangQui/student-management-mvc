@@ -14,6 +14,25 @@
             <a href="index.php?action=student-create" class="btn btn-success">+ Thêm sinh viên</a>
         <?php endif; ?>
     </div>
+    <!-- Form tìm kiếm sinh viên (giữ nguyên bộ lọc lớp nếu đang chọn) -->
+    <form method="GET" action="index.php" class="row g-2 mb-3">
+        <input type="hidden" name="action" value="students">
+        <?php if (!empty($_GET['class_code'])): ?>
+            <input type="hidden" name="class_code" value="<?= htmlspecialchars($_GET['class_code']) ?>">
+        <?php endif; ?>
+        <div class="col">
+            <input type="text" name="keyword" class="form-control" placeholder="Tìm theo MSSV, họ tên, email, số điện thoại..." value="<?= htmlspecialchars($keyword) ?>">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            <?php if ($keyword !== ''): ?>
+                <a href="index.php?action=students<?= !empty($_GET['class_code']) ? '&class_code=' . urlencode($_GET['class_code']) : '' ?>" class="btn btn-outline-secondary">Xóa tìm kiếm</a>
+            <?php endif; ?>
+        </div>
+    </form>
+    <?php if ($keyword !== ''): ?>
+        <p class="text-muted">Tìm thấy <strong><?= count($students) ?></strong> sinh viên với từ khóa "<?= htmlspecialchars($keyword) ?>".</p>
+    <?php endif; ?>
     <div class="table-responsive">
         <table class="table table-striped table-hover border align-middle">
             <thead class="table-dark">

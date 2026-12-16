@@ -8,9 +8,28 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<?php $currentAction = isset($_GET['action']) ? $_GET['action'] : 'students'; ?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
     <div class="container">
         <a class="navbar-brand fw-bold" href="index.php?action=students">QLSV MVC</a>
+        <?php if (isset($_SESSION['user'])): ?>
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link <?= strpos($currentAction, 'student') === 0 ? 'active fw-bold' : '' ?>" href="index.php?action=students">Sinh viên</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= strpos($currentAction, 'class') === 0 ? 'active fw-bold' : '' ?>" href="index.php?action=classes">Lớp</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= strpos($currentAction, 'major') === 0 ? 'active fw-bold' : '' ?>" href="index.php?action=majors">Ngành đào tạo</a>
+                </li>
+                <?php if ($_SESSION['user']['role'] === 'admin'): ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?= strpos($currentAction, 'user') === 0 ? 'active fw-bold' : '' ?>" href="index.php?action=users">Người dùng</a>
+                    </li>
+                <?php endif; ?>
+            </ul>
+        <?php endif; ?>
         <div class="d-flex align-items-center text-white">
             <?php if (isset($_SESSION['user'])): ?>
                 <span class="me-3">Xin chào, <strong><?= htmlspecialchars($_SESSION['user']['username']) ?></strong> (<?= htmlspecialchars($_SESSION['user']['role']) ?>)</span>
@@ -20,4 +39,11 @@
     </div>
 </nav>
 <div class="container mb-5">
+    <?php if (!empty($_SESSION['flash'])): ?>
+        <div class="alert alert-<?= htmlspecialchars($_SESSION['flash']['type']) ?> alert-dismissible fade show">
+            <?= htmlspecialchars($_SESSION['flash']['message']) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <?php unset($_SESSION['flash']); ?>
+    <?php endif; ?>
     <div class="row">
